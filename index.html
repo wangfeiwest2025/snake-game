@@ -8,6 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
@@ -70,21 +71,43 @@
             display: none; justify-content: center; align-items: center; border-radius: 15px;
         }
         .pause-text { color: #fff; font-size: 1.5em; }
+        
+        /* Modal styles */
         .modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8);
+            background: rgba(0,0,0,0.85);
             display: none; justify-content: center; align-items: center; z-index: 1000;
+            padding: 20px;
         }
         .modal.show { display: flex; }
         .modal-content {
             background: linear-gradient(135deg, #1a1a2e, #16213e);
-            padding: 30px; border-radius: 20px; text-align: center;
+            padding: 30px; border-radius: 20px;
             border: 2px solid rgba(102,126,234,0.5);
-            max-width: 90%; width: 350px;
+            max-width: 90%; width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
         }
-        .modal-title { color: #fff; font-size: 1.5em; margin-bottom: 20px; }
-        .modal-score { font-size: 2.5em; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 20px; }
-        .modal-stats { color: rgba(255,255,255,0.8); margin-bottom: 20px; line-height: 1.8; }
+        .modal-close {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(255,255,255,0.1);
+            border: none; color: white; font-size: 1.5em;
+            width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.2); }
+        .modal-title { color: #fff; font-size: 1.8em; margin-bottom: 20px; padding-right: 40px; }
+        .modal-body { color: rgba(255,255,255,0.9); line-height: 1.8; text-align: left; }
+        .modal-body h2 { color: #fff; margin: 25px 0 15px; font-size: 1.3em; }
+        .modal-body h3 { color: #667eea; margin: 20px 0 10px; }
+        .modal-body a { color: #667eea; }
+        .modal-body ul { margin-left: 20px; margin-bottom: 15px; }
+        .modal-body p { margin-bottom: 15px; }
+        .contact-box {
+            background: rgba(102,126,234,0.2);
+            padding: 20px; border-radius: 15px;
+            margin-top: 25px;
+        }
         canvas { position: relative; }
         
         /* Language toggle */
@@ -97,6 +120,28 @@
         /* Bilingual classes */
         body.lang-zh .en { display: none; }
         body.lang-en .zh { display: none; }
+        
+        /* Footer nav */
+        .footer-nav {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            text-align: center;
+        }
+        .footer-nav h3 { color: rgba(255,255,255,0.8); margin-bottom: 15px; font-size: 1em; }
+        .footer-links { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+        .footer-link {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            font-size: 0.85em;
+            border: none;
+            cursor: pointer;
+        }
+        .footer-link:hover { background: rgba(102,126,234,0.3); color: white; }
         
         /* Mobile controls */
         .mobile-controls { display: none; margin-top: 15px; }
@@ -113,6 +158,11 @@
             padding: 10px; cursor: pointer;
         }
         .mobile-btn:active { background: linear-gradient(135deg, #667eea, #764ba2); }
+        
+        /* Scrollbar */
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .modal-content::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
     </style>
 </head>
 <body class="lang-zh">
@@ -216,9 +266,29 @@
         </div>
     </div>
 
+    <!-- Footer with legal links -->
+    <div class="footer-nav">
+        <h3><span class="zh">📄 法律信息</span><span class="en">📄 Legal Information</span></h3>
+        <div class="footer-links">
+            <button class="footer-link" onclick="showModal('about')">
+                <span class="zh">👋 关于</span><span class="en">About</span>
+            </button>
+            <button class="footer-link" onclick="showModal('privacy')">
+                <span class="zh">🔒 隐私</span><span class="en">Privacy</span>
+            </button>
+            <button class="footer-link" onclick="showModal('terms')">
+                <span class="zh">📜 条款</span><span class="en">Terms</span>
+            </button>
+            <button class="footer-link" onclick="showModal('cookies')">
+                <span class="zh">🍪 Cookie</span><span class="en">Cookies</span>
+            </button>
+        </div>
+    </div>
+
     <!-- Game Over Modal -->
     <div class="modal" id="gameOverModal">
         <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
             <div class="modal-title">
                 <span class="zh">🎮 游戏结束</span><span class="en">🎮 Game Over</span>
             </div>
@@ -240,6 +310,149 @@
         </div>
     </div>
 
+    <!-- About Modal -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-title">
+                <span class="zh">👋 关于我们</span><span class="en">👋 About Us</span>
+            </div>
+            <div class="modal-body">
+                <p><span class="zh">欢迎来到贪吃蛇游戏！我们是独立开发者，致力于创建有趣的游戏。</span><span class="en">Welcome to Snake Game! We are independent developers dedicated to creating fun games.</span></p>
+                
+                <h3><span class="zh">🎮 我们的游戏</span><span class="en">🎮 Our Games</span></h3>
+                <ul>
+                    <li><strong>🐍 Snake Game</strong> - <span class="zh">双语贪吃蛇游戏</span><span class="en">Bilingual Snake Game</span></li>
+                    <li><strong>📰 AI Daily News</strong> - <span class="zh">每日 AI 新闻资讯</span><span class="en">Daily AI News</span></li>
+                    <li><strong>📖 NovaReader</strong> - <span class="zh">智能阅读器</span><span class="en">Smart Reader</span></li>
+                </ul>
+                
+                <div class="contact-box">
+                    <h3><span class="zh">📬 联系方式</span><span class="en">📬 Contact</span></h3>
+                    <p>📧 <span class="zh">邮箱:</span><span class="en">Email:</span> <a href="mailto:wangfei499422978@gmail.com">wangfei499422978@gmail.com</a></p>
+                    <p>🐙 <span class="zh">GitHub:</span><span class="en">GitHub:</span> <a href="https://github.com/wangfeiwest2025" target="_blank">@wangfeiwest2025</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div class="modal" id="privacyModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-title">
+                <span class="zh">🔒 隐私政策</span><span class="en">🔒 Privacy Policy</span>
+            </div>
+            <div class="modal-body">
+                <p><span class="zh">最后更新: 2026年2月14日</span><span class="en">Last updated: February 14, 2026</span></p>
+                
+                <h2><span class="zh">1. 引言</span><span class="en">1. Introduction</span></h2>
+                <p><span class="zh">我们重视您的隐私。本政策说明了我们如何收集、使用和保护您的数据。</span><span class="en">We value your privacy. This policy explains how we collect, use, and protect your data.</span></p>
+                
+                <h2><span class="zh">2. 收集的信息</span><span class="en">2. Information We Collect</span></h2>
+                <ul>
+                    <li><span class="zh">Cookies 和使用数据（浏览记录、IP 地址）</span><span class="en">Cookies and usage data (browsing history, IP address)</span></li>
+                    <li><span class="zh">设备信息（浏览器类型、操作系统）</span><span class="en">Device information (browser type, OS)</span></li>
+                </ul>
+                
+                <h2><span class="zh">3. Google AdSense</span><span class="en">3. Google AdSense</span></h2>
+                <p><span class="zh">我们使用 Google AdSense 展示广告。Google 使用 Cookie 展示个性化广告。了解更多:</span><span class="en">We use Google AdSense to display ads. Google uses cookies for personalized ads. Learn more:</span> <a href="https://www.google.com/policies/privacy/partners/" target="_blank">Google Privacy Policy</a></p>
+                <p><span class="zh">您可以在</span><span class="en">You can manage ads at</span> <a href="https://myadcenter.google.com/" target="_blank">Google Ad Settings</a> <span class="zh">管理广告偏好</span><span class="en">to manage ad preferences</span></p>
+                
+                <h2><span class="zh">4. 您的权利</span><span class="en">4. Your Rights</span></h2>
+                <ul>
+                    <li><span class="zh">访问您的数据</span><span class="en">Access your data</span></li>
+                    <li><span class="zh">更正不准确的信息</span><span class="en">Correct inaccurate information</span></li>
+                    <li><span class="zh">请求删除数据</span><span class="en">Request data deletion</span></li>
+                </ul>
+                
+                <div class="contact-box">
+                    <h3><span class="zh">📬 联系我们</span><span class="en">📬 Contact Us</span></h3>
+                    <p>📧 <span class="zh">邮箱:</span><span class="en">Email:</span> <a href="mailto:wangfei499422978@gmail.com">wangfei499422978@gmail.com</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div class="modal" id="termsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-title">
+                <span class="zh">📜 使用条款</span><span class="en">📜 Terms of Service</span>
+            </div>
+            <div class="modal-body">
+                <p><span class="zh">最后更新: 2026年2月14日</span><span class="en">Last updated: February 14, 2026</span></p>
+                
+                <h2><span class="zh">1. 接受条款</span><span class="en">1. Acceptance</span></h2>
+                <p><span class="zh">使用我们的网站即表示您接受这些条款。</span><span class="en">Using our website means you accept these terms.</span></p>
+                
+                <h2><span class="zh">2. 使用许可</span><span class="en">2. License</span></h2>
+                <p><span class="zh">您可以浏览和下载内容用于个人、非商业用途。</span><span class="en">You may browse and download content for personal, non-commercial use.</span></p>
+                
+                <h2><span class="zh">3. 禁止行为</span><span class="en">3. Prohibited</span></h2>
+                <ul>
+                    <li><span class="zh">复制内容用于商业目的</span><span class="en">Copy content for commercial purposes</span></li>
+                    <li><span class="zh">干扰网站正常运行</span><span class="en">Interfere with website operation</span></li>
+                    <li><span class="zh">发布非法或欺诈性内容</span><span class="en">Post illegal or fraudulent content</span></li>
+                </ul>
+                
+                <h2><span class="zh">4. 免责声明</span><span class="en">4. Disclaimer</span></h2>
+                <p style="background: rgba(255,193,7,0.2); padding: 15px; border-radius: 8px;"><strong><span class="zh">网站按"原样"提供。我们不保证网站无中断或完全安全。</span><span class="en">Website is provided "as is". We don't guarantee uninterrupted or fully secure service.</span></strong></p>
+                
+                <h2><span class="zh">5. 广告</span><span class="en">5. Advertising</span></h2>
+                <p><span class="zh">我们的网站展示 Google AdSense 广告。我们不对广告内容负责。</span><span class="en">Our website displays Google AdSense ads. We are not responsible for ad content.</span></p>
+                
+                <div class="contact-box">
+                    <h3><span class="zh">📬 联系我们</span><span class="en">📬 Contact Us</span></h3>
+                    <p>📧 <span class="zh">邮箱:</span><span class="en">Email:</span> <a href="mailto:wangfei499422978@gmail.com">wangfei499422978@gmail.com</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookies Modal -->
+    <div class="modal" id="cookiesModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div class="modal-title">
+                <span class="zh">🍪 Cookie 政策</span><span class="en">🍪 Cookie Policy</span>
+            </div>
+            <div class="modal-body">
+                <p><span class="zh">最后更新: 2026年2月14日</span><span class="en">Last updated: February 14, 2026</span></p>
+                
+                <h2><span class="zh">1. 什么是 Cookie</span><span class="en">1. What Are Cookies</span></h2>
+                <p><span class="zh">Cookie 是存储在您设备上的小型文本文件，帮助网站正常运行。</span><span class="en">Cookies are small text files stored on your device to help websites function properly.</span></p>
+                
+                <h2><span class="zh">2. 我们使用的 Cookie</span><span class="en">2. Cookies We Use</span></h2>
+                <ul>
+                    <li><strong><span class="zh">必要 Cookie:</span><span class="en">Necessary:</span></strong> <span class="zh">网站基本功能</span><span class="en">Basic functions</span></li>
+                    <li><strong><span class="zh">分析 Cookie:</span><span class="en">Analytics:</span></strong> <span class="zh">了解访问行为</span><span class="en">Understand usage</span></li>
+                    <li><strong><span class="zh">广告 Cookie:</span><span class="en">Ads:</span></strong> <span class="zh">个性化广告 (Google AdSense)</span><span class="en">Personalized ads (Google AdSense)</span></li>
+                </ul>
+                
+                <h2><span class="zh">3. Google AdSense Cookie</span><span class="en">3. Google AdSense Cookies</span></h2>
+                <ul>
+                    <li><strong>NID</strong> - <span class="zh">存储偏好和广告</span><span class="en">Store preferences and ads</span></li>
+                    <li><strong>IDE</strong> - <span class="zh">广告展示和追踪</span><span class="en">Ad delivery and tracking</span></li>
+                </ul>
+                
+                <h2><span class="zh">4. 管理 Cookie</span><span class="en">4. Manage Cookies</span></h2>
+                <p><span class="zh">您可以通过浏览器设置禁用 Cookie：</span><span class="en">You can disable cookies in browser settings:</span></p>
+                <ul>
+                    <li><span class="zh">Chrome: 设置 → 隐私 → Cookies</span><span class="en">Chrome: Settings → Privacy → Cookies</span></li>
+                    <li><span class="zh">Safari: 偏好设置 → 隐私</span><span class="en">Safari: Preferences → Privacy</span></li>
+                    <li><span class="zh">Firefox: 设置 → 隐私</span><span class="en">Firefox: Settings → Privacy</span></li>
+                </ul>
+                
+                <div class="contact-box">
+                    <h3><span class="zh">📬 联系我们</span><span class="en">📬 Contact Us</span></h3>
+                    <p>📧 <span class="zh">邮箱:</span><span class="en">Email:</span> <a href="mailto:wangfei499422978@gmail.com">wangfei499422978@gmail.com</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Language
         let lang = 'zh';
@@ -247,6 +460,20 @@
             lang = lang === 'zh' ? 'en' : 'zh';
             document.body.className = 'lang-' + lang;
         }
+
+        // Modal functions
+        function showModal(type) {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+            document.getElementById(type + 'Modal').classList.add('show');
+        }
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+        }
+        document.querySelectorAll('.modal').forEach(m => {
+            m.addEventListener('click', e => {
+                if (e.target === m) closeModal();
+            });
+        });
 
         // Audio
         let audioCtx = null, soundOn = true;
@@ -376,8 +603,6 @@
             document.getElementById('startBtn').onclick = startGame;
             document.getElementById('pauseBtn').disabled = true;
         }
-
-        function closeModal() { document.getElementById('gameOverModal').classList.remove('show'); }
 
         function draw() {
             ctx.fillStyle = '#1a1a2e';
